@@ -1,0 +1,19 @@
+{
+  "name": "after-school-express-app",
+  "version": "1.0.0",
+  "description": "Express.js + MongoDB back end for the after-school lessons shop",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js",
+    "export": "node export.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongodb": "^7.10.0"
+  }
+}
