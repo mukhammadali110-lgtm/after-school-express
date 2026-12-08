@@ -5,6 +5,8 @@
 try { process.loadEnvFile() } catch {}
 
 const express = require('express')
+const path = require('path')
+const fs = require('fs')
 const { connectDb } = require('./db')
 const lessonsRoutes = require('./routes/lessons')
 const ordersRoutes = require('./routes/orders')
@@ -62,6 +64,32 @@ app.use((req, res, next) => {
 // Middleware 3: read JSON request bodies into req.body
 // ---------------------------------------------------------------------------
 app.use(express.json())
+
+// ---------------------------------------------------------------------------
+// Middleware 4: lesson images, written by hand
+// GET /images/maths.svg sends public/images/maths.svg if the file exists,
+// otherwise it replies 404 with a JSON error message.
+// ---------------------------------------------------------------------------
+const imagesDir = path.join(__dirname, 'public', 'images')
+
+app.use('/images', (req, res) => {
+  // Inside app.use('/images'), req.path is the rest of the URL, e.g. "/maths.svg".
+  // path.basename keeps only the file name, so "../server.js" tricks do not work.
+  const fileName = path.basename(req.path)
+  const filePath = path.join(imagesDir, fileName)
+
+  // fs.existsSync checks if the file is there; isFile() rules out folders.
+  if (fileName && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+    res.sendFile(fileName, { root: imagesDir }, (err) => {
+      // If sending fails before anything went out, reply with the 404 JSON.
+      if (err && !res.headersSent) {
+        res.status(404).json({ error: `Image not found: ${fileName}` })
+      }
+    })
+  } else {
+    res.status(404).json({ error: `Image not found: ${fileName}` })
+  }
+})
 
 // GET / - a short JSON list of the routes, handy to check the server is up.
 app.get('/', (req, res) => {
