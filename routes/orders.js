@@ -1,4 +1,4 @@
-// routes/orders.js - saving a new order from the checkout form.
+// routes/orders.js - saving a new order, and counting enrolments from orders.
 
 const express = require('express')
 const { getDb, isValidId, ObjectId } = require('../db')
@@ -74,6 +74,41 @@ router.post('/orders', async (req, res, next) => {
     // --- 3. Save it and reply ----------------------------------------------
     const result = await getDb().collection('order').insertOne(order)
     res.status(201).json({ message: 'Order saved', orderId: result.insertedId })
+  } catch (err) {
+    next(err)
+  }
+})
+
+// GET /enrolment/:lessonid - how many spaces have been bought for one lesson.
+// Replies { lessonId, topic, enrolment } where enrolment is the total spaces
+// for this lesson across all orders.
+router.get('/enrolment/:lessonid', async (req, res, next) => {
+  try {
+    const id = req.params.lessonid
+    if (!isValidId(id)) {
+      return res.status(400).json({ error: 'Invalid lesson id.' })
+    }
+    const lessonId = new ObjectId(id)
+
+    const lesson = await getDb().collection('lesson').findOne({ _id: lessonId })
+    if (!lesson) {
+      return res.status(404).json({ error: 'Lesson not found.' })
+    }
+
+    // Aggregation pipeline on the order collection:
+    // 1. $unwind  - one document per item in each order's items list
+    // 2. $match   - keep only the items for this lesson
+    // 3. $group   - add up their spaces into one total
+    const result = await getDb().collection('order').aggregate([
+      { $unwind: '$items' },
+      { $match: { 'items.lessonId': lessonId } },
+      { $group: { _id: '$items.lessonId', total: { $sum: '$items.spaces' } } }
+    ]).toArray()
+
+    // No orders for this lesson yet -> the result list is empty -> 0.
+    const enrolment = result.length > 0 ? result[0].total : 0
+
+    res.json({ lessonId: lessonId, topic: lesson.topic, enrolment: enrolment })
   } catch (err) {
     next(err)
   }
