@@ -23,7 +23,7 @@ middleware are written by hand in `server.js`.
 
 ## Run it locally
 
-Needs Node.js 20.12 or newer.
+Needs Node.js 20.19 or newer.
 
 ```bash
 npm install
