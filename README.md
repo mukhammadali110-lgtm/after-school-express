@@ -52,7 +52,7 @@ Environment variables (`.env` locally, the Render dashboard when deployed):
 | GET | `/` | none | short JSON list of the routes |
 | GET | `/lessons` | none | array of all lessons |
 | GET | `/search?q=term` | `q` | lessons where topic, location, price or space contains `q` (any case). Empty `q` returns all lessons |
-| POST | `/orders` | `{ name, email, phone, country, items: [{ lessonId, spaces }] }` | `201 { message, orderId }`, or `400 { error }` if the input is wrong |
+| POST | `/orders` | `{ firstName, lastName, email, phone, country, items: [{ lessonId, spaces }] }` | `201 { message, orderId }`, or `400 { error }` if the input is wrong |
 | PUT | `/lessons/:id` | any lesson fields, e.g. `{ "space": 3 }` | `200` with the updated lesson. `400` bad id or empty body, `404` no such lesson |
 | GET | `/teachers` | none | array of teachers |
 | GET | `/teachers/:id/lessons` | none | `{ teacher, lessons: [...] }` |
@@ -77,7 +77,7 @@ A line looks like this:
 
 ```
 [2026-12-08T11:54:52.516Z] POST /orders -> 201 (19 ms)
-  body: {"name":"John Smith","email":"john@example.com","phone":"971501234567","country":"AE","items":[{"lessonId":"6b17...","spaces":2}]}
+  body: {"firstName":"John","lastName":"Smith","email":"john@example.com","phone":"971501234567","country":"AE","items":[{"lessonId":"6b17...","spaces":2}]}
 ```
 
 - `[2026-12-08T11:54:52.516Z]`: when the response was sent (ISO time, UTC).
