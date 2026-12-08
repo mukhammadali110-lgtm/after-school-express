@@ -1,0 +1,15 @@
+# render.yaml - tells Render.com how to run this back end as a web service.
+services:
+  - type: web
+    name: after-school-express-app
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      # The real Atlas connection string is typed into the Render dashboard,
+      # never written here. sync: false means "ask for it, don't store it".
+      - key: MONGODB_URI
+        sync: false
+      - key: DB_NAME
+        value: afterschool
