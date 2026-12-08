@@ -5,6 +5,7 @@
 try { process.loadEnvFile() } catch {}
 
 const express = require('express')
+const { connectDb } = require('./db')
 
 // Create the Express application.
 const app = express()
@@ -77,7 +78,15 @@ app.get('/', (req, res) => {
   })
 })
 
-// Start listening for requests.
-app.listen(PORT, () => {
-  console.log(`Server listening on port ${PORT}`)
-})
+// Connect to MongoDB first, then start listening for requests.
+// If the database cannot be reached there is no point running, so we stop.
+connectDb()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server listening on port ${PORT}`)
+    })
+  })
+  .catch((err) => {
+    console.error('Could not connect to MongoDB:', err.message)
+    process.exit(1)
+  })
