@@ -10,6 +10,7 @@ const fs = require('fs')
 const { connectDb } = require('./db')
 const lessonsRoutes = require('./routes/lessons')
 const ordersRoutes = require('./routes/orders')
+const teachersRoutes = require('./routes/teachers')
 
 // Create the Express application.
 const app = express()
@@ -113,6 +114,7 @@ app.get('/', (req, res) => {
 // ---------------------------------------------------------------------------
 app.use(lessonsRoutes)
 app.use(ordersRoutes)
+app.use(teachersRoutes)
 
 // ---------------------------------------------------------------------------
 // Middleware 5: anything not matched above is an unknown route -> 404 JSON.
