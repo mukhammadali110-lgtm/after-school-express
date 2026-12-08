@@ -114,6 +114,23 @@ app.get('/', (req, res) => {
 app.use(lessonsRoutes)
 app.use(ordersRoutes)
 
+// ---------------------------------------------------------------------------
+// Middleware 5: anything not matched above is an unknown route -> 404 JSON.
+// ---------------------------------------------------------------------------
+app.use((req, res) => {
+  res.status(404).json({ error: `Route not found: ${req.method} ${req.originalUrl}` })
+})
+
+// Error handler: Express calls this one (it has 4 arguments) when a route
+// calls next(err). Bad JSON from express.json() arrives here with status 400.
+app.use((err, req, res, next) => {
+  const status = err.status || 500
+  if (status === 500) {
+    console.error(err) // show the full problem in the server log
+  }
+  res.status(status).json({ error: status === 500 ? 'Server error' : err.message })
+})
+
 // Connect to MongoDB first, then start listening for requests.
 // If the database cannot be reached there is no point running, so we stop.
 connectDb()
