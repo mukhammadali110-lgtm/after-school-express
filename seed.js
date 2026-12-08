@@ -10,18 +10,18 @@ const { connectDb, closeDb } = require('./db')
 // The 12 lessons. Every lesson starts with 5 spaces.
 // icon = Font Awesome icon shown on the card; rating = stars out of 5 (made-up demo data).
 const lessons = [
-  { topic: 'Maths', location: 'Dubai Marina', price: 100, space: 5, image: 'maths.svg', icon: 'fa-calculator', rating: 4.8 },
-  { topic: 'English', location: 'Al Barsha', price: 80, space: 5, image: 'english.svg', icon: 'fa-book-open', rating: 4.6 },
-  { topic: 'Science', location: 'Jumeirah', price: 90, space: 5, image: 'science.svg', icon: 'fa-flask', rating: 4.7 },
-  { topic: 'Music', location: 'Downtown Dubai', price: 95, space: 5, image: 'music.svg', icon: 'fa-music', rating: 4.5 },
-  { topic: 'Art', location: 'Dubai Marina', price: 70, space: 5, image: 'art.svg', icon: 'fa-palette', rating: 4.9 },
-  { topic: 'Coding', location: 'Al Barsha', price: 120, space: 5, image: 'coding.svg', icon: 'fa-code', rating: 4.8 },
-  { topic: 'Chess', location: 'Jumeirah', price: 60, space: 5, image: 'chess.svg', icon: 'fa-chess-knight', rating: 4.3 },
-  { topic: 'Drama', location: 'Downtown Dubai', price: 75, space: 5, image: 'drama.svg', icon: 'fa-masks-theater', rating: 4.4 },
-  { topic: 'Spanish', location: 'Al Reem Island', price: 85, space: 5, image: 'spanish.svg', icon: 'fa-language', rating: 4.2 },
-  { topic: 'Robotics', location: 'Sharjah', price: 110, space: 5, image: 'robotics.svg', icon: 'fa-robot', rating: 4.7 },
-  { topic: 'Dance', location: 'Al Ain', price: 65, space: 5, image: 'dance.svg', icon: 'fa-shoe-prints', rating: 4.6 },
-  { topic: 'Swimming', location: 'Dubai Marina', price: 105, space: 5, image: 'swimming.svg', icon: 'fa-person-swimming', rating: 4.5 }
+  { topic: 'Maths', location: 'Dubai Marina', price: 490, space: 5, image: 'maths.svg', icon: 'fa-calculator', rating: 4.8 },
+  { topic: 'English', location: 'Al Barsha', price: 390, space: 5, image: 'english.svg', icon: 'fa-book-open', rating: 4.6 },
+  { topic: 'Science', location: 'Jumeirah', price: 440, space: 5, image: 'science.svg', icon: 'fa-flask', rating: 4.7 },
+  { topic: 'Music', location: 'Downtown Dubai', price: 465, space: 5, image: 'music.svg', icon: 'fa-music', rating: 4.5 },
+  { topic: 'Art', location: 'Dubai Marina', price: 345, space: 5, image: 'art.svg', icon: 'fa-palette', rating: 4.9 },
+  { topic: 'Coding', location: 'Al Barsha', price: 590, space: 5, image: 'coding.svg', icon: 'fa-code', rating: 4.8 },
+  { topic: 'Chess', location: 'Jumeirah', price: 295, space: 5, image: 'chess.svg', icon: 'fa-chess-knight', rating: 4.3 },
+  { topic: 'Drama', location: 'Downtown Dubai', price: 370, space: 5, image: 'drama.svg', icon: 'fa-masks-theater', rating: 4.4 },
+  { topic: 'Spanish', location: 'Al Reem Island', price: 415, space: 5, image: 'spanish.svg', icon: 'fa-language', rating: 4.2 },
+  { topic: 'Robotics', location: 'Sharjah', price: 540, space: 5, image: 'robotics.svg', icon: 'fa-robot', rating: 4.7 },
+  { topic: 'Dance', location: 'Al Ain', price: 320, space: 5, image: 'dance.svg', icon: 'fa-shoe-prints', rating: 4.6 },
+  { topic: 'Swimming', location: 'Dubai Marina', price: 515, space: 5, image: 'swimming.svg', icon: 'fa-person-swimming', rating: 4.5 }
 ]
 
 // The 6 teachers and the topics they teach (2 each).
