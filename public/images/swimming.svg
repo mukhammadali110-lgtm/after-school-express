@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="swimming lesson illustration">
+  <!-- Synthetic demo artwork for a coursework app; hand-authored SVG. -->
+  <rect width="480" height="360" fill="#D6F0FF"/>
+  <circle cx="420" cy="40" r="90" fill="#fff" opacity=".35"/><circle cx="40" cy="340" r="70" fill="#fff" opacity=".3"/>
+  
+    <circle cx="240" cy="160" r="84" fill="none" stroke="#FF6B5A" stroke-width="34"/>
+    <circle cx="240" cy="160" r="84" fill="none" stroke="#fff" stroke-width="34" stroke-dasharray="44 88" transform="rotate(-20 240 160)"/>
+    <path d="M40 250 q25 -22 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V360 H40 Z" fill="#72C3F2"/>
+    <path d="M40 290 q25 -22 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V360 H40 Z" fill="#0B5C8E"/>
+</svg>

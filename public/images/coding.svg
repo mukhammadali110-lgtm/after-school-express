@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="coding lesson illustration">
+  <!-- Synthetic demo artwork for a coursework app; hand-authored SVG. -->
+  <rect width="480" height="360" fill="#DDF1F7"/>
+  <circle cx="420" cy="40" r="90" fill="#fff" opacity=".35"/><circle cx="40" cy="340" r="70" fill="#fff" opacity=".3"/>
+  
+    <rect x="86" y="74" width="308" height="212" rx="22" fill="#0E6A86"/>
+    <circle cx="116" cy="102" r="8" fill="#FF7A7A"/><circle cx="142" cy="102" r="8" fill="#FFD15C"/><circle cx="168" cy="102" r="8" fill="#5BD69A"/>
+    <path d="M176 160 L140 194 L176 228" fill="none" stroke="#79C7DE" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M304 160 L340 194 L304 228" fill="none" stroke="#79C7DE" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M258 146 L222 242" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
+</svg>

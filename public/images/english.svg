@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="english lesson illustration">
+  <!-- Synthetic demo artwork for a coursework app; hand-authored SVG. -->
+  <rect width="480" height="360" fill="#FFE3D6"/>
+  <circle cx="420" cy="40" r="90" fill="#fff" opacity=".35"/><circle cx="40" cy="340" r="70" fill="#fff" opacity=".3"/>
+  
+    <path d="M240 110 C200 88 140 84 96 96 V272 C140 260 200 264 240 286 Z" fill="#fff"/>
+    <path d="M240 110 C280 88 340 84 384 96 V272 C340 260 280 264 240 286 Z" fill="#fff"/>
+    <path d="M240 110 V286" stroke="#FFAF8C" stroke-width="6"/>
+    <path d="M96 96 V272 C140 260 200 264 240 286 C280 264 340 260 384 272 V96" fill="none" stroke="#B4441C" stroke-width="8" stroke-linejoin="round"/>
+    <rect x="120" y="130" width="92" height="9" rx="4.5" fill="#FFAF8C"/><rect x="268" y="130" width="92" height="9" rx="4.5" fill="#FFAF8C"/><rect x="120" y="158" width="92" height="9" rx="4.5" fill="#FFAF8C"/><rect x="268" y="158" width="92" height="9" rx="4.5" fill="#FFAF8C"/><rect x="120" y="186" width="92" height="9" rx="4.5" fill="#FFAF8C"/><rect x="268" y="186" width="92" height="9" rx="4.5" fill="#FFAF8C"/><rect x="120" y="214" width="92" height="9" rx="4.5" fill="#FFAF8C"/><rect x="268" y="214" width="56" height="9" rx="4.5" fill="#FFAF8C"/>
+    <path d="M330 52 L352 52 L352 122 L341 110 L330 122 Z" fill="#B4441C"/>
+</svg>

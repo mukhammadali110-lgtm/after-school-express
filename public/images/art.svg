@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="art lesson illustration">
+  <!-- Synthetic demo artwork for a coursework app; hand-authored SVG. -->
+  <rect width="480" height="360" fill="#FFE9C7"/>
+  <circle cx="420" cy="40" r="90" fill="#fff" opacity=".35"/><circle cx="40" cy="340" r="70" fill="#fff" opacity=".3"/>
+  
+    <path d="M240 72 C330 72 392 128 392 192 C392 236 360 252 330 244 C300 236 288 252 296 276 C304 300 284 316 248 316 C156 316 88 262 88 192 C88 124 156 72 240 72 Z" fill="#fff" stroke="#A65E00" stroke-width="9"/>
+    <circle cx="170" cy="150" r="22" fill="#FF6B6B"/><circle cx="240" cy="122" r="22" fill="#FFC266"/><circle cx="312" cy="150" r="22" fill="#4C9AFF"/><circle cx="146" cy="222" r="22" fill="#3CC98A"/>
+    <circle cx="232" cy="262" r="22" fill="#FFE9C7" stroke="#A65E00" stroke-width="6"/>
+</svg>

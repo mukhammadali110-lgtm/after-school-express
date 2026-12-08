@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="robotics lesson illustration">
+  <!-- Synthetic demo artwork for a coursework app; hand-authored SVG. -->
+  <rect width="480" height="360" fill="#E2E8F0"/>
+  <circle cx="420" cy="40" r="90" fill="#fff" opacity=".35"/><circle cx="40" cy="340" r="70" fill="#fff" opacity=".3"/>
+  
+    <rect x="236" y="54" width="8" height="40" fill="#33475E"/><circle cx="240" cy="52" r="14" fill="#FF7A59"/>
+    <rect x="130" y="92" width="220" height="168" rx="40" fill="#33475E"/>
+    <rect x="154" y="120" width="172" height="96" rx="28" fill="#E2E8F0"/>
+    <circle cx="204" cy="168" r="20" fill="#33475E"/><circle cx="276" cy="168" r="20" fill="#33475E"/>
+    <circle cx="210" cy="161" r="6" fill="#fff"/><circle cx="282" cy="161" r="6" fill="#fff"/>
+    <rect x="206" y="230" width="68" height="12" rx="6" fill="#9FB0C6"/>
+    <rect x="104" y="150" width="26" height="60" rx="13" fill="#9FB0C6"/><rect x="350" y="150" width="26" height="60" rx="13" fill="#9FB0C6"/>
+    <rect x="170" y="270" width="140" height="40" rx="14" fill="#9FB0C6"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="drama lesson illustration">
+  <!-- Synthetic demo artwork for a coursework app; hand-authored SVG. -->
+  <rect width="480" height="360" fill="#FFDDE6"/>
+  <circle cx="420" cy="40" r="90" fill="#fff" opacity=".35"/><circle cx="40" cy="340" r="70" fill="#fff" opacity=".3"/>
+  
+    <g transform="rotate(-12 190 180)"><path d="M120 100 H260 V190 C260 240 228 272 190 272 C152 272 120 240 120 190 Z" fill="#fff" stroke="#A3214A" stroke-width="9"/>
+    <path d="M152 156 q16 -14 32 0 M200 156 q16 -14 32 0" stroke="#A3214A" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M160 210 q30 30 60 0" stroke="#A3214A" stroke-width="8" fill="none" stroke-linecap="round"/></g>
+    <g transform="rotate(12 300 200)"><path d="M232 120 H372 V210 C372 260 340 292 302 292 C264 292 232 260 232 210 Z" fill="#FF93B0" stroke="#A3214A" stroke-width="9"/>
+    <path d="M264 172 q16 14 32 0 M312 172 q16 14 32 0" stroke="#A3214A" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M272 250 q30 -30 60 0" stroke="#A3214A" stroke-width="8" fill="none" stroke-linecap="round"/></g>
+</svg>

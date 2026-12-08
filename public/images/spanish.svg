@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="spanish lesson illustration">
+  <!-- Synthetic demo artwork for a coursework app; hand-authored SVG. -->
+  <rect width="480" height="360" fill="#FFF1C2"/>
+  <circle cx="420" cy="40" r="90" fill="#fff" opacity=".35"/><circle cx="40" cy="340" r="70" fill="#fff" opacity=".3"/>
+  
+    <path d="M96 92 H300 C314 92 324 102 324 116 V204 C324 218 314 228 300 228 H170 L126 266 V228 H96 C82 228 72 218 72 204 V116 C72 102 82 92 96 92 Z" fill="#9C6A00"/>
+    <text x="198" y="178" text-anchor="middle" font-family="Rubik,Arial" font-weight="700" font-size="52" fill="#fff">¡Hola!</text>
+    <path d="M250 196 H392 C404 196 414 206 414 218 V280 C414 292 404 302 392 302 H380 V332 L346 302 H250 C238 302 228 292 228 280 V218 C228 206 238 196 250 196 Z" fill="#FFD54D"/>
+    <circle cx="282" cy="250" r="9" fill="#9C6A00"/><circle cx="320" cy="250" r="9" fill="#9C6A00"/><circle cx="358" cy="250" r="9" fill="#9C6A00"/>
+</svg>
