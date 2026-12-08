@@ -1,7 +1,7 @@
 # render.yaml - tells Render.com how to run this back end as a web service.
 services:
   - type: web
-    name: after-school-express-app
+    name: m00985921-after-school # gives https://m00985921-after-school.onrender.com
     runtime: node
     plan: free
     buildCommand: npm install
