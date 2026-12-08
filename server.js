@@ -15,8 +15,12 @@ const teachersRoutes = require('./routes/teachers')
 // Create the Express application.
 const app = express()
 
-// Render (and other hosts) give us the port in PORT; locally we use 3000.
-const PORT = process.env.PORT || 3000
+// Port: always 3000 on your own computer, because the front end
+// (vue-app/js/config.js) looks for the API at http://localhost:3000.
+// A PORT value in your shell or .env is ignored on purpose.
+// Only on Render (which sets RENDER=true) do we use the port Render gives us.
+const LOCAL_PORT = 3000
+const PORT = process.env.RENDER ? Number(process.env.PORT) || 10000 : LOCAL_PORT
 
 // ---------------------------------------------------------------------------
 // Middleware 1: logger
@@ -137,8 +141,19 @@ app.use((err, req, res, next) => {
 // If the database cannot be reached there is no point running, so we stop.
 connectDb()
   .then(() => {
-    app.listen(PORT, () => {
-      console.log(`Server listening on port ${PORT}`)
+    // Express 5 passes a start-up error to this callback too, so only log on success
+    const server = app.listen(PORT, (err) => {
+      if (err) return
+      console.log(`Server listening on http://localhost:${PORT}`)
+    })
+    // Port 3000 already taken (often an earlier copy of this server still running)
+    server.on('error', (err) => {
+      if (err.code === 'EADDRINUSE') {
+        console.error(`Port ${PORT} is already in use. Stop the other program using it (or close the old terminal running this server) and run npm start again.`)
+      } else {
+        console.error('Server could not start:', err.message)
+      }
+      process.exit(1)
     })
   })
   .catch((err) => {

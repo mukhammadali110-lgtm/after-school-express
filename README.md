@@ -43,7 +43,7 @@ Environment variables (`.env` locally, the Render dashboard when deployed):
 |---|---|---|
 | `MONGODB_URI` | yes | Atlas connection string. Keep it secret, never commit it. |
 | `DB_NAME` | no | Database name, default `afterschool` |
-| `PORT` | no | Port to listen on, default `3000` (Render sets it for you) |
+| `PORT` | no | Ignored on your computer: the server always uses port `3000`, which the front end expects. Only used on Render, which sets it for you |
 
 ## Routes
 
