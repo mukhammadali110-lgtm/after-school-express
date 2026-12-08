@@ -1,7 +1,7 @@
 // routes/lessons.js - routes that read or change lessons.
 
 const express = require('express')
-const { getDb } = require('../db')
+const { getDb, isValidId, ObjectId } = require('../db')
 
 // A Router is a mini app: we add routes to it and server.js plugs it in.
 const router = express.Router()
@@ -56,6 +56,44 @@ router.get('/search', async (req, res, next) => {
     ]).toArray()
 
     res.json(results)
+  } catch (err) {
+    next(err)
+  }
+})
+
+// PUT /lessons/:id - change any fields of one lesson.
+// Body examples: { "space": 3 }  or  { "price": 99, "location": "Barnet" }
+// We $set exactly the fields that were sent, so any attribute can be changed.
+router.put('/lessons/:id', async (req, res, next) => {
+  try {
+    const id = req.params.id
+    if (!isValidId(id)) {
+      return res.status(400).json({ error: 'Invalid lesson id.' })
+    }
+
+    // The body must be a JSON object like { "space": 3 } (not a list).
+    const body = req.body
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return res.status(400).json({ error: 'Send a JSON object with the fields to change.' })
+    }
+
+    // Copy the fields, but never let anyone change the _id.
+    const changes = { ...body }
+    delete changes._id
+    if (Object.keys(changes).length === 0) {
+      return res.status(400).json({ error: 'Nothing to update: the body is empty.' })
+    }
+
+    // Update the lesson and get back the new version of it.
+    const updated = await getDb().collection('lesson').findOneAndUpdate(
+      { _id: new ObjectId(id) },
+      { $set: changes },
+      { returnDocument: 'after' }
+    )
+    if (!updated) {
+      return res.status(404).json({ error: 'Lesson not found.' })
+    }
+    res.json(updated)
   } catch (err) {
     next(err)
   }
