@@ -62,7 +62,7 @@ router.get('/search', async (req, res, next) => {
 })
 
 // PUT /lessons/:id - change any fields of one lesson.
-// Body examples: { "space": 3 }  or  { "price": 99, "location": "Barnet" }
+// Body examples: { "space": 3 }  or  { "price": 99, "location": "Ajman" }
 // We $set exactly the fields that were sent, so any attribute can be changed.
 router.put('/lessons/:id', async (req, res, next) => {
   try {
