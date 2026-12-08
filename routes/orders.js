@@ -6,23 +6,33 @@ const { getDb, isValidId, ObjectId } = require('../db')
 const router = express.Router()
 
 // POST /orders
-// Body: { name, phone, items: [{ lessonId, spaces }] }
+// Body: { name, email, phone, country, items: [{ lessonId, spaces }] }
+// phone is digits only, country code first (e.g. 971501234567); country is
+// the two-letter code picked in the form (e.g. AE). country is optional.
 // Replies 201 { message, orderId } or 400 { error } if the input is wrong.
 // Note: this route does NOT change lesson spaces. The front end sends
 // PUT /lessons/:id for that after the order is saved.
 router.post('/orders', async (req, res, next) => {
   try {
     // req.body is undefined if no JSON was sent, so fall back to {}.
-    const { name, phone, items } = req.body || {}
+    const { name, email, phone, country, items } = req.body || {}
 
     // --- 1. Check the input -------------------------------------------------
     // Name: letters and spaces only (same rule as the front-end form).
     if (typeof name !== 'string' || !/^[A-Za-z ]+$/.test(name) || name.trim() === '') {
       return res.status(400).json({ error: 'Name must contain letters and spaces only.' })
     }
-    // Phone: digits only.
-    if (typeof phone !== 'string' || !/^[0-9]+$/.test(phone)) {
-      return res.status(400).json({ error: 'Phone must contain digits only.' })
+    // Email: something@something.ending, no spaces.
+    if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(email.trim())) {
+      return res.status(400).json({ error: 'Email must look like name@example.com.' })
+    }
+    // Phone: digits only, 7 to 15 of them (the longest international number is 15).
+    if (typeof phone !== 'string' || !/^[0-9]{7,15}$/.test(phone)) {
+      return res.status(400).json({ error: 'Phone must contain 7 to 15 digits only.' })
+    }
+    // Country: optional, but if sent it must be two capital letters.
+    if (country !== undefined && (typeof country !== 'string' || !/^[A-Z]{2}$/.test(country))) {
+      return res.status(400).json({ error: 'Country must be a two-letter code such as AE.' })
     }
     // Items: a list with at least one lesson in it.
     if (!Array.isArray(items) || items.length === 0) {
@@ -64,7 +74,9 @@ router.post('/orders', async (req, res, next) => {
 
     const order = {
       name: name.trim(),
+      email: email.trim().toLowerCase(),
       phone: phone,
+      country: country || null,
       lessonIDs: lessonIDs,
       spaces: totalSpaces,
       items: orderItems,
