@@ -7,6 +7,7 @@ try { process.loadEnvFile() } catch {}
 const express = require('express')
 const { connectDb } = require('./db')
 const lessonsRoutes = require('./routes/lessons')
+const ordersRoutes = require('./routes/orders')
 
 // Create the Express application.
 const app = express()
@@ -83,6 +84,7 @@ app.get('/', (req, res) => {
 // Routes (each file in routes/ holds a group of related routes)
 // ---------------------------------------------------------------------------
 app.use(lessonsRoutes)
+app.use(ordersRoutes)
 
 // Connect to MongoDB first, then start listening for requests.
 // If the database cannot be reached there is no point running, so we stop.
