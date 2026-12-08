@@ -12,6 +12,31 @@ const app = express()
 // Render (and other hosts) give us the port in PORT; locally we use 3000.
 const PORT = process.env.PORT || 3000
 
+// ---------------------------------------------------------------------------
+// Middleware 1: logger
+// Prints one line for every request, for example:
+//   [2026-12-08T10:00:00.000Z] GET /lessons -> 200 (12 ms)
+// For POST and PUT it also prints the JSON body that was sent.
+// ---------------------------------------------------------------------------
+app.use((req, res, next) => {
+  const start = Date.now() // remember when the request arrived
+
+  // 'finish' fires after the response has been sent, so we know the status.
+  res.on('finish', () => {
+    const ms = Date.now() - start
+    const time = new Date().toISOString()
+    // originalUrl is the full URL, even inside a mounted path like /images.
+    console.log(`[${time}] ${req.method} ${req.originalUrl} -> ${res.statusCode} (${ms} ms)`)
+
+    // For POST and PUT also show what the client sent us.
+    if ((req.method === 'POST' || req.method === 'PUT') && req.body) {
+      console.log('  body:', JSON.stringify(req.body))
+    }
+  })
+
+  next() // hand the request on to the next middleware
+})
+
 // GET / - a short JSON list of the routes, handy to check the server is up.
 app.get('/', (req, res) => {
   res.json({
