@@ -37,6 +37,29 @@ app.use((req, res, next) => {
   next() // hand the request on to the next middleware
 })
 
+// ---------------------------------------------------------------------------
+// Middleware 2: CORS, written by hand
+// The Vue front end runs on a different address (GitHub Pages / localhost),
+// so the browser needs these headers before it lets the page read our data.
+// ---------------------------------------------------------------------------
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*') // any site may call us
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+
+  // Before a POST/PUT with JSON the browser sends an OPTIONS "preflight"
+  // request. We answer it straight away with 204 No Content.
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204)
+  }
+  next()
+})
+
+// ---------------------------------------------------------------------------
+// Middleware 3: read JSON request bodies into req.body
+// ---------------------------------------------------------------------------
+app.use(express.json())
+
 // GET / - a short JSON list of the routes, handy to check the server is up.
 app.get('/', (req, res) => {
   res.json({
