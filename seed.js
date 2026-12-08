@@ -1,0 +1,75 @@
+// seed.js - fills the database with the starting lessons and teachers.
+// Run with:  npm run seed
+// It deletes (drops) the lesson and teacher collections and inserts them again.
+// Orders are left alone, unless you run:  node seed.js --reset-orders
+
+try { process.loadEnvFile() } catch {} // read .env if there is one
+
+const { connectDb, closeDb } = require('./db')
+
+// The 12 lessons. Every lesson starts with 5 spaces.
+const lessons = [
+  { topic: 'Maths', location: 'Hendon', price: 100, space: 5, image: 'maths.svg' },
+  { topic: 'English', location: 'Colindale', price: 80, space: 5, image: 'english.svg' },
+  { topic: 'Science', location: 'Brent Cross', price: 90, space: 5, image: 'science.svg' },
+  { topic: 'Music', location: 'Golders Green', price: 95, space: 5, image: 'music.svg' },
+  { topic: 'Art', location: 'Hendon', price: 70, space: 5, image: 'art.svg' },
+  { topic: 'Coding', location: 'Colindale', price: 120, space: 5, image: 'coding.svg' },
+  { topic: 'Chess', location: 'Brent Cross', price: 60, space: 5, image: 'chess.svg' },
+  { topic: 'Drama', location: 'Golders Green', price: 75, space: 5, image: 'drama.svg' },
+  { topic: 'Spanish', location: 'Mill Hill', price: 85, space: 5, image: 'spanish.svg' },
+  { topic: 'Robotics', location: 'Edgware', price: 110, space: 5, image: 'robotics.svg' },
+  { topic: 'Dance', location: 'Finchley', price: 65, space: 5, image: 'dance.svg' },
+  { topic: 'Swimming', location: 'Hendon', price: 105, space: 5, image: 'swimming.svg' }
+]
+
+// The 6 teachers and the topics they teach (2 each).
+// We swap the topics for the real lesson _ids after inserting the lessons.
+const teachers = [
+  { firstName: 'Amara', lastName: 'Okafor', topics: ['Maths', 'Science'] },
+  { firstName: 'Daniel', lastName: 'Reyes', topics: ['English', 'Drama'] },
+  { firstName: 'Priya', lastName: 'Shah', topics: ['Coding', 'Robotics'] },
+  { firstName: 'Tom', lastName: 'Whitfield', topics: ['Music', 'Dance'] },
+  { firstName: 'Lena', lastName: 'Novak', topics: ['Art', 'Chess'] },
+  { firstName: 'Sofia', lastName: 'Marin', topics: ['Spanish', 'Swimming'] }
+]
+
+async function seed() {
+  const db = await connectDb()
+
+  // 1. Remove the old data. drop() just returns false if the collection
+  //    does not exist yet, so this also works on an empty database.
+  await db.collection('lesson').drop()
+  await db.collection('teacher').drop()
+  if (process.argv.includes('--reset-orders')) {
+    await db.collection('order').drop()
+    console.log('Orders removed (--reset-orders)')
+  }
+
+  // 2. Insert the lessons. insertMany gives back the new _id of each one.
+  const result = await db.collection('lesson').insertMany(lessons)
+  console.log(`Inserted ${result.insertedCount} lessons`)
+
+  // Make a lookup table: topic -> _id, e.g. { Maths: ObjectId('...') }
+  const idByTopic = {}
+  lessons.forEach((lesson, index) => {
+    idByTopic[lesson.topic] = result.insertedIds[index]
+  })
+
+  // 3. Build the teacher documents with lessonIDs instead of topic names.
+  const teacherDocs = teachers.map((t) => ({
+    firstName: t.firstName,
+    lastName: t.lastName,
+    lessonIDs: t.topics.map((topic) => idByTopic[topic])
+  }))
+  const teacherResult = await db.collection('teacher').insertMany(teacherDocs)
+  console.log(`Inserted ${teacherResult.insertedCount} teachers`)
+}
+
+// Run the seed, then always close the connection so the script can exit.
+seed()
+  .catch((err) => {
+    console.error('Seeding failed:', err.message)
+    process.exitCode = 1
+  })
+  .finally(() => closeDb())
