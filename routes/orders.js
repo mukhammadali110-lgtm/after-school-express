@@ -6,37 +6,24 @@ const { getDb, isValidId, ObjectId } = require('../db')
 const router = express.Router()
 
 // POST /orders
-// Body: { firstName, lastName, email, phone, country, items: [{ lessonId, spaces }] }
-// phone is digits only, country code first (e.g. 971501234567); country is
-// the two-letter code picked in the form (e.g. AE). country is optional.
+// Body: { name, phone, items: [{ lessonId, spaces }] }
+// name is letters and spaces only; phone is numbers only.
 // Replies 201 { message, orderId } or 400 { error } if the input is wrong.
 // Note: this route does NOT change lesson spaces. The front end sends
 // PUT /lessons/:id for that after the order is saved.
 router.post('/orders', async (req, res, next) => {
   try {
     // req.body is undefined if no JSON was sent, so fall back to {}.
-    const { firstName, lastName, email, phone, country, items } = req.body || {}
+    const { name, phone, items } = req.body || {}
 
     // --- 1. Check the input -------------------------------------------------
-    // First name and surname: letters and spaces only (same rule as the front-end form).
-    const lettersOnly = (value) => typeof value === 'string' && /^[A-Za-z ]+$/.test(value) && value.trim() !== ''
-    if (!lettersOnly(firstName)) {
-      return res.status(400).json({ error: 'First name must contain letters and spaces only.' })
+    // Name: letters and spaces only (same rule as the front-end form).
+    if (typeof name !== 'string' || !/^[A-Za-z]+( [A-Za-z]+)*$/.test(name.trim())) {
+      return res.status(400).json({ error: 'Name must contain letters only.' })
     }
-    if (!lettersOnly(lastName)) {
-      return res.status(400).json({ error: 'Surname must contain letters and spaces only.' })
-    }
-    // Email: something@something.ending, no spaces.
-    if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(email.trim())) {
-      return res.status(400).json({ error: 'Email must look like name@example.com.' })
-    }
-    // Phone: digits only, 7 to 15 of them (the longest international number is 15).
-    if (typeof phone !== 'string' || !/^[0-9]{7,15}$/.test(phone)) {
-      return res.status(400).json({ error: 'Phone must contain 7 to 15 digits only.' })
-    }
-    // Country: optional, but if sent it must be two capital letters.
-    if (country !== undefined && (typeof country !== 'string' || !/^[A-Z]{2}$/.test(country))) {
-      return res.status(400).json({ error: 'Country must be a two-letter code such as AE.' })
+    // Phone: numbers only.
+    if (typeof phone !== 'string' || !/^[0-9]+$/.test(phone.trim())) {
+      return res.status(400).json({ error: 'Phone must contain numbers only.' })
     }
     // Items: a list with at least one lesson in it.
     if (!Array.isArray(items) || items.length === 0) {
@@ -77,12 +64,8 @@ router.post('/orders', async (req, res, next) => {
     }
 
     const order = {
-      firstName: firstName.trim(),
-      lastName: lastName.trim(),
-      name: firstName.trim() + ' ' + lastName.trim(), // full name, kept for easy reading
-      email: email.trim().toLowerCase(),
-      phone: phone,
-      country: country || null,
+      name: name.trim(),
+      phone: phone.trim(),
       lessonIDs: lessonIDs,
       spaces: totalSpaces,
       items: orderItems,
@@ -113,18 +96,17 @@ router.get('/enrolment/:lessonid', async (req, res, next) => {
       return res.status(404).json({ error: 'Lesson not found.' })
     }
 
-    // Aggregation pipeline on the order collection:
-    // 1. $unwind  - one document per item in each order's items list
-    // 2. $match   - keep only the items for this lesson
-    // 3. $group   - add up their spaces into one total
-    const result = await getDb().collection('order').aggregate([
-      { $unwind: '$items' },
-      { $match: { 'items.lessonId': lessonId } },
-      { $group: { _id: '$items.lessonId', total: { $sum: '$items.spaces' } } }
-    ]).toArray()
+    // Find the orders that contain this lesson, then add up its spaces.
+    const orders = await getDb().collection('order').find({ 'items.lessonId': lessonId }).toArray()
 
-    // No orders for this lesson yet -> the result list is empty -> 0.
-    const enrolment = result.length > 0 ? result[0].total : 0
+    let enrolment = 0
+    for (const order of orders) {
+      for (const item of order.items) {
+        if (item.lessonId.equals(lessonId)) {
+          enrolment += item.spaces
+        }
+      }
+    }
 
     res.json({ lessonId: lessonId, topic: lesson.topic, enrolment: enrolment })
   } catch (err) {
