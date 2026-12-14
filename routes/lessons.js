@@ -16,45 +16,23 @@ router.get('/lessons', async (req, res, next) => {
   }
 })
 
-// Put a backslash before characters that have a special meaning in a regular
-// expression (like . * + ?), so the user's text is matched literally.
-function escapeRegex(text) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
 // GET /search?q=term - lessons whose topic, location, price or space
 // contains the search term, ignoring upper/lower case.
 router.get('/search', async (req, res, next) => {
   try {
-    // Read ?q= from the URL. If it is missing we use an empty string.
-    const q = String(req.query.q || '').trim()
-    const lessons = getDb().collection('lesson')
+    // Read ?q= from the URL (req.query). If it is missing we use an empty string.
+    const q = String(req.query.q || '').trim().toLowerCase()
 
-    // Empty search: just return all lessons.
-    if (q === '') {
-      return res.json(await lessons.find({}).toArray())
-    }
+    // Get every lesson, then keep the ones where the text appears in any field.
+    const lessons = await getDb().collection('lesson').find({}).toArray()
+    const results = lessons.filter((lesson) =>
+      lesson.topic.toLowerCase().includes(q) ||
+      lesson.location.toLowerCase().includes(q) ||
+      String(lesson.price).includes(q) ||
+      String(lesson.space).includes(q)
+    )
 
-    const pattern = escapeRegex(q)
-
-    // price and space are numbers, so a normal regex cannot look at them.
-    // In an aggregation we turn them into text with $toString and then use
-    // $regexMatch on all four fields. options 'i' = case-insensitive.
-    const results = await lessons.aggregate([
-      {
-        $match: {
-          $expr: {
-            $or: [
-              { $regexMatch: { input: '$topic', regex: pattern, options: 'i' } },
-              { $regexMatch: { input: '$location', regex: pattern, options: 'i' } },
-              { $regexMatch: { input: { $toString: '$price' }, regex: pattern, options: 'i' } },
-              { $regexMatch: { input: { $toString: '$space' }, regex: pattern, options: 'i' } }
-            ]
-          }
-        }
-      }
-    ]).toArray()
-
+    // An empty search matches everything, so it returns all the lessons.
     res.json(results)
   } catch (err) {
     next(err)
@@ -84,16 +62,17 @@ router.put('/lessons/:id', async (req, res, next) => {
       return res.status(400).json({ error: 'Nothing to update: the body is empty.' })
     }
 
-    // Update the lesson and get back the new version of it.
-    const updated = await getDb().collection('lesson').findOneAndUpdate(
+    // updateOne changes the first lesson that matches the _id.
+    // $set changes only the fields that were sent.
+    const result = await getDb().collection('lesson').updateOne(
       { _id: new ObjectId(id) },
-      { $set: changes },
-      { returnDocument: 'after' }
+      { $set: changes }
     )
-    if (!updated) {
+    // matchedCount is 0 when no lesson has that _id.
+    if (result.matchedCount === 0) {
       return res.status(404).json({ error: 'Lesson not found.' })
     }
-    res.json(updated)
+    res.json({ message: 'Lesson updated' })
   } catch (err) {
     next(err)
   }
