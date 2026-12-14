@@ -1,35 +1,31 @@
-// routes/orders.js - saving a new order, and counting enrolments from orders.
+// order routes
 
 const express = require('express')
 const { getDb, isValidId, ObjectId } = require('../db')
 
 const router = express.Router()
 
-// POST /orders
-// Body: { name, phone, items: [{ lessonId, spaces }] }
-// name is letters and spaces only; phone is numbers only.
-// Replies 201 { message, orderId } or 400 { error } if the input is wrong.
-// Note: this route does NOT change lesson spaces. The front end sends
-// PUT /lessons/:id for that after the order is saved.
+// POST /orders - save a new order
+// body: { name, phone, items: [{ lessonId, spaces }] }
 router.post('/orders', async (req, res, next) => {
   try {
-    // req.body is undefined if no JSON was sent, so fall back to {}.
+    // if no body use {}
     const { name, phone, items } = req.body || {}
 
-    // --- 1. Check the input -------------------------------------------------
-    // Name: letters and spaces only (same rule as the front-end form).
+    // 1. check the input
+    // name - letters only
     if (typeof name !== 'string' || !/^[A-Za-z]+( [A-Za-z]+)*$/.test(name.trim())) {
       return res.status(400).json({ error: 'Name must contain letters only.' })
     }
-    // Phone: numbers only.
+    // phone - numbers only
     if (typeof phone !== 'string' || !/^[0-9]+$/.test(phone.trim())) {
       return res.status(400).json({ error: 'Phone must contain numbers only.' })
     }
-    // Items: a list with at least one lesson in it.
+    // at least one item
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ error: 'The order must contain at least one lesson.' })
     }
-    // Each item needs a real lesson id and a whole number of spaces above 0.
+    // check each item
     for (const item of items) {
       if (!item || !isValidId(item.lessonId)) {
         return res.status(400).json({ error: 'Each item needs a valid lessonId.' })
@@ -39,16 +35,16 @@ router.post('/orders', async (req, res, next) => {
       }
     }
 
-    // --- 2. Build the order document ---------------------------------------
+    // 2. make the order
     const lessons = getDb().collection('lesson')
-    const orderItems = [] // spaces per lesson, with the lesson topic
-    const lessonIDs = []  // the different lesson ids in this order
-    let totalSpaces = 0   // all spaces in the order added together
+    const orderItems = [] // spaces per lesson
+    const lessonIDs = [] // lesson ids
+    let totalSpaces = 0 // total spaces
 
     for (const item of items) {
       const lessonId = new ObjectId(item.lessonId)
 
-      // Look up the lesson so we can store its topic (and check it exists).
+      // find the lesson to get the topic
       const lesson = await lessons.findOne({ _id: lessonId })
       if (!lesson) {
         return res.status(400).json({ error: `No lesson with id ${item.lessonId}` })
@@ -57,7 +53,7 @@ router.post('/orders', async (req, res, next) => {
       orderItems.push({ lessonId: lessonId, topic: lesson.topic, spaces: item.spaces })
       totalSpaces += item.spaces
 
-      // Only add each lesson id once.
+      // add each id once
       if (!lessonIDs.some((id) => id.equals(lessonId))) {
         lessonIDs.push(lessonId)
       }
@@ -72,7 +68,7 @@ router.post('/orders', async (req, res, next) => {
       createdAt: new Date()
     }
 
-    // --- 3. Save it and reply ----------------------------------------------
+    // 3. save it
     const result = await getDb().collection('order').insertOne(order)
     res.status(201).json({ message: 'Order saved', orderId: result.insertedId })
   } catch (err) {
@@ -80,9 +76,7 @@ router.post('/orders', async (req, res, next) => {
   }
 })
 
-// GET /enrolment/:lessonid - how many spaces have been bought for one lesson.
-// Replies { lessonId, topic, enrolment } where enrolment is the total spaces
-// for this lesson across all orders.
+// GET /enrolment/:lessonid - how many spaces were bought
 router.get('/enrolment/:lessonid', async (req, res, next) => {
   try {
     const id = req.params.lessonid
@@ -96,7 +90,7 @@ router.get('/enrolment/:lessonid', async (req, res, next) => {
       return res.status(404).json({ error: 'Lesson not found.' })
     }
 
-    // Find the orders that contain this lesson, then add up its spaces.
+    // find orders with this lesson and add up the spaces
     const orders = await getDb().collection('order').find({ 'items.lessonId': lessonId }).toArray()
 
     let enrolment = 0

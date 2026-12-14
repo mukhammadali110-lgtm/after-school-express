@@ -1,29 +1,28 @@
-// routes/lessons.js - routes that read or change lessons.
+// lesson routes
 
 const express = require('express')
 const { getDb, isValidId, ObjectId } = require('../db')
 
-// A Router is a mini app: we add routes to it and server.js plugs it in.
+// router for the lesson routes
 const router = express.Router()
 
-// GET /lessons - send back every lesson as a JSON array.
+// GET /lessons - all lessons
 router.get('/lessons', async (req, res, next) => {
   try {
     const lessons = await getDb().collection('lesson').find({}).toArray()
     res.json(lessons)
   } catch (err) {
-    next(err) // let the error handler in server.js reply with 500
+    next(err) // send to error handler
   }
 })
 
-// GET /search?q=term - lessons whose topic, location, price or space
-// contains the search term, ignoring upper/lower case.
+// GET /search?q= - search topic, location, price and space
 router.get('/search', async (req, res, next) => {
   try {
-    // Read ?q= from the URL (req.query). If it is missing we use an empty string.
+    // search text from the url
     const q = String(req.query.q || '').trim().toLowerCase()
 
-    // Get every lesson, then keep the ones where the text appears in any field.
+    // get all lessons and filter them
     const lessons = await getDb().collection('lesson').find({}).toArray()
     const results = lessons.filter((lesson) =>
       lesson.topic.toLowerCase().includes(q) ||
@@ -32,16 +31,15 @@ router.get('/search', async (req, res, next) => {
       String(lesson.space).includes(q)
     )
 
-    // An empty search matches everything, so it returns all the lessons.
+    // empty search returns all
     res.json(results)
   } catch (err) {
     next(err)
   }
 })
 
-// PUT /lessons/:id - change any fields of one lesson.
-// Body examples: { "space": 3 }  or  { "price": 399, "location": "Ajman" }
-// We $set exactly the fields that were sent, so any attribute can be changed.
+// PUT /lessons/:id - update any field
+// e.g. { "space": 3 }
 router.put('/lessons/:id', async (req, res, next) => {
   try {
     const id = req.params.id
@@ -49,26 +47,25 @@ router.put('/lessons/:id', async (req, res, next) => {
       return res.status(400).json({ error: 'Invalid lesson id.' })
     }
 
-    // The body must be a JSON object like { "space": 3 } (not a list).
+    // body has to be an object
     const body = req.body
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return res.status(400).json({ error: 'Send a JSON object with the fields to change.' })
     }
 
-    // Copy the fields, but never let anyone change the _id.
+    // don't allow changing _id
     const changes = { ...body }
     delete changes._id
     if (Object.keys(changes).length === 0) {
       return res.status(400).json({ error: 'Nothing to update: the body is empty.' })
     }
 
-    // updateOne changes the first lesson that matches the _id.
-    // $set changes only the fields that were sent.
+    // update only the fields sent with $set
     const result = await getDb().collection('lesson').updateOne(
       { _id: new ObjectId(id) },
       { $set: changes }
     )
-    // matchedCount is 0 when no lesson has that _id.
+    // no lesson with this id
     if (result.matchedCount === 0) {
       return res.status(404).json({ error: 'Lesson not found.' })
     }

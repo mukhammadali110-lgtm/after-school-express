@@ -1,11 +1,11 @@
-// routes/teachers.js - the teachers and the lessons each one teaches.
+// teacher routes
 
 const express = require('express')
 const { getDb, isValidId, ObjectId } = require('../db')
 
 const router = express.Router()
 
-// GET /teachers - every teacher: { _id, firstName, lastName, lessonIDs }
+// GET /teachers - all teachers
 router.get('/teachers', async (req, res, next) => {
   try {
     const teachers = await getDb().collection('teacher').find({}).toArray()
@@ -15,8 +15,7 @@ router.get('/teachers', async (req, res, next) => {
   }
 })
 
-// GET /teachers/:id/lessons - one teacher and the full lessons they teach.
-// Replies { teacher, lessons: [...] }
+// GET /teachers/:id/lessons - lessons of one teacher
 router.get('/teachers/:id/lessons', async (req, res, next) => {
   try {
     const id = req.params.id
@@ -29,7 +28,7 @@ router.get('/teachers/:id/lessons', async (req, res, next) => {
       return res.status(404).json({ error: 'Teacher not found.' })
     }
 
-    // $in finds every lesson whose _id is in the teacher's lessonIDs list.
+    // $in finds the lessons with these ids
     const lessons = await getDb()
       .collection('lesson')
       .find({ _id: { $in: teacher.lessonIDs } })

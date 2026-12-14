@@ -1,7 +1,6 @@
-// server.js - the Express back end for the after-school lessons shop.
+// express server for the after school app
 
-// Load variables from a local .env file if there is one (Node >= 20.12).
-// If the file is missing (for example on Render), we just carry on.
+// load .env file if there is one
 try { process.loadEnvFile() } catch {}
 
 const express = require('express')
@@ -12,79 +11,60 @@ const lessonsRoutes = require('./routes/lessons')
 const ordersRoutes = require('./routes/orders')
 const teachersRoutes = require('./routes/teachers')
 
-// Create the Express application.
+// create the app
 const app = express()
 
-// Port: Render chooses the port and gives it to us in process.env.PORT.
-// On my own computer PORT is not set, so the server uses 3000
-// (the front end in vue-app/js/config.js looks for http://localhost:3000).
+// render gives the port, on my laptop it is 3000
 const PORT = process.env.PORT || 3000
 
-// ---------------------------------------------------------------------------
-// Middleware 1: logger
-// Prints one line for every request, for example:
-//   [2026-12-08T10:00:00.000Z] GET /lessons -> 200 (12 ms)
-// For POST and PUT it also prints the JSON body that was sent.
-// ---------------------------------------------------------------------------
+// logger middleware - prints every request
 app.use((req, res, next) => {
-  const start = Date.now() // remember when the request arrived
+  const start = Date.now() // start time
 
-  // 'finish' fires after the response has been sent, so we know the status.
+  // runs when the response is sent
   res.on('finish', () => {
     const ms = Date.now() - start
     const time = new Date().toISOString()
-    // originalUrl is the full URL, even inside a mounted path like /images.
+    // full url
     console.log(`[${time}] ${req.method} ${req.originalUrl} -> ${res.statusCode} (${ms} ms)`)
 
-    // For POST and PUT also show what the client sent us.
+    // show the body for post and put
     if ((req.method === 'POST' || req.method === 'PUT') && req.body) {
       console.log('  body:', JSON.stringify(req.body))
     }
   })
 
-  next() // hand the request on to the next middleware
+  next() // go to the next middleware
 })
 
-// ---------------------------------------------------------------------------
-// Middleware 2: CORS, written by hand
-// The Vue front end runs on a different address (GitHub Pages / localhost),
-// so the browser needs these headers before it lets the page read our data.
-// ---------------------------------------------------------------------------
+// cors so the vue app can call the api
 app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', '*') // any site may call us
+  res.setHeader('Access-Control-Allow-Origin', '*') // allow any site
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,OPTIONS')
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
 
-  // Before a POST/PUT with JSON the browser sends an OPTIONS "preflight"
-  // request. We answer it straight away with 204 No Content.
+  // browser sends OPTIONS first, answer with 204
   if (req.method === 'OPTIONS') {
     return res.sendStatus(204)
   }
   next()
 })
 
-// ---------------------------------------------------------------------------
-// Middleware 3: read JSON request bodies into req.body
-// ---------------------------------------------------------------------------
+// read json body into req.body
 app.use(express.json())
 
-// ---------------------------------------------------------------------------
-// Middleware 4: lesson images, written by hand
-// GET /images/maths.svg sends public/images/maths.svg if the file exists,
-// otherwise it replies 404 with a JSON error message.
-// ---------------------------------------------------------------------------
+// images middleware - sends the image or 404
 const imagesDir = path.join(__dirname, 'public', 'images')
 
 app.use('/images', (req, res) => {
-  // Inside app.use('/images'), req.path is the rest of the URL, e.g. "/maths.svg".
-  // path.basename keeps only the file name, so "../server.js" tricks do not work.
+  // get only the file name
   const fileName = path.basename(req.path)
   const filePath = path.join(imagesDir, fileName)
 
-  // fs.existsSync checks if the file is there; isFile() rules out folders.
+  // check the file exists
   if (fileName && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
     res.sendFile(fileName, { root: imagesDir }, (err) => {
-      // If sending fails before anything went out, reply with the 404 JSON.
+      // if sending fails send 404
       if (err && !res.headersSent) {
         res.status(404).json({ error: `Image not found: ${fileName}` })
       }
@@ -94,7 +74,7 @@ app.use('/images', (req, res) => {
   }
 })
 
-// GET / - a short JSON list of the routes, handy to check the server is up.
+// home route, shows the routes
 app.get('/', (req, res) => {
   res.json({
     message: 'After-school lessons API',
@@ -111,40 +91,34 @@ app.get('/', (req, res) => {
   })
 })
 
-// ---------------------------------------------------------------------------
-// Routes (each file in routes/ holds a group of related routes)
-// ---------------------------------------------------------------------------
+// routes
 app.use(lessonsRoutes)
 app.use(ordersRoutes)
 app.use(teachersRoutes)
 
-// ---------------------------------------------------------------------------
-// Middleware 5: anything not matched above is an unknown route -> 404 JSON.
-// ---------------------------------------------------------------------------
+// 404 for unknown routes
 app.use((req, res) => {
   res.status(404).json({ error: `Route not found: ${req.method} ${req.originalUrl}` })
 })
 
-// Error handler: Express calls this one (it has 4 arguments) when a route
-// calls next(err). Bad JSON from express.json() arrives here with status 400.
+// error handler (has 4 params)
 app.use((err, req, res, next) => {
   const status = err.status || 500
   if (status === 500) {
-    console.error(err) // show the full problem in the server log
+    console.error(err) // log the error
   }
   res.status(status).json({ error: status === 500 ? 'Server error' : err.message })
 })
 
-// Connect to MongoDB first, then start listening for requests.
-// If the database cannot be reached there is no point running, so we stop.
+// connect to mongodb then start the server
 connectDb()
   .then(() => {
-    // Express 5 passes a start-up error to this callback too, so only log on success
+    // only log if it started ok
     const server = app.listen(PORT, (err) => {
       if (err) return
       console.log(`Server listening on http://localhost:${PORT}`)
     })
-    // Port 3000 already taken (often an earlier copy of this server still running)
+    // port already in use
     server.on('error', (err) => {
       if (err.code === 'EADDRINUSE') {
         console.error(`Port ${PORT} is already in use. Stop the other program using it (or close the old terminal running this server) and run npm start again.`)

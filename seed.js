@@ -1,14 +1,11 @@
-// seed.js - fills the database with the starting lessons and teachers.
-// Run with:  npm run seed
-// It deletes (drops) the lesson and teacher collections and inserts them again.
-// Orders are left alone, unless you run:  node seed.js --reset-orders
+// seed.js - adds the lessons and teachers to the database
+// run: npm run seed
 
-try { process.loadEnvFile() } catch {} // read .env if there is one
+try { process.loadEnvFile() } catch {} // load .env
 
 const { connectDb, closeDb } = require('./db')
 
-// The 12 lessons. Every lesson starts with 5 spaces.
-// icon = Font Awesome icon shown on the card; rating = stars out of 5 (made-up demo data).
+// 12 lessons, each with 5 spaces
 const lessons = [
   { topic: 'Maths', location: 'Dubai Marina', price: 490, space: 5, image: 'maths.svg', icon: 'fa-calculator', rating: 4.8 },
   { topic: 'English', location: 'Al Barsha', price: 390, space: 5, image: 'english.svg', icon: 'fa-book-open', rating: 4.6 },
@@ -24,8 +21,7 @@ const lessons = [
   { topic: 'Swimming', location: 'Dubai Marina', price: 515, space: 5, image: 'swimming.svg', icon: 'fa-person-swimming', rating: 4.5 }
 ]
 
-// The 6 teachers and the topics they teach (2 each).
-// We swap the topics for the real lesson _ids after inserting the lessons.
+// 6 teachers, 2 lessons each
 const teachers = [
   { firstName: 'Amara', lastName: 'Okafor', topics: ['Maths', 'Science'] },
   { firstName: 'Daniel', lastName: 'Reyes', topics: ['English', 'Drama'] },
@@ -38,8 +34,7 @@ const teachers = [
 async function seed() {
   const db = await connectDb()
 
-  // 1. Remove the old data. drop() just returns false if the collection
-  //    does not exist yet, so this also works on an empty database.
+  // 1. delete the old data
   await db.collection('lesson').drop()
   await db.collection('teacher').drop()
   if (process.argv.includes('--reset-orders')) {
@@ -47,17 +42,17 @@ async function seed() {
     console.log('Orders removed (--reset-orders)')
   }
 
-  // 2. Insert the lessons. insertMany gives back the new _id of each one.
+  // 2. add the lessons
   const result = await db.collection('lesson').insertMany(lessons)
   console.log(`Inserted ${result.insertedCount} lessons`)
 
-  // Make a lookup table: topic -> _id, e.g. { Maths: ObjectId('...') }
+  // topic -> _id
   const idByTopic = {}
   lessons.forEach((lesson, index) => {
     idByTopic[lesson.topic] = result.insertedIds[index]
   })
 
-  // 3. Build the teacher documents with lessonIDs instead of topic names.
+  // 3. add the teachers with lesson ids
   const teacherDocs = teachers.map((t) => ({
     firstName: t.firstName,
     lastName: t.lastName,
@@ -67,7 +62,7 @@ async function seed() {
   console.log(`Inserted ${teacherResult.insertedCount} teachers`)
 }
 
-// Run the seed, then always close the connection so the script can exit.
+// run it and close the connection
 seed()
   .catch((err) => {
     console.error('Seeding failed:', err.message)
