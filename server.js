@@ -15,12 +15,10 @@ const teachersRoutes = require('./routes/teachers')
 // Create the Express application.
 const app = express()
 
-// Port: always 3000 on your own computer, because the front end
-// (vue-app/js/config.js) looks for the API at http://localhost:3000.
-// A PORT value in your shell or .env is ignored on purpose.
-// Only on Render (which sets RENDER=true) do we use the port Render gives us.
-const LOCAL_PORT = 3000
-const PORT = process.env.RENDER ? Number(process.env.PORT) || 10000 : LOCAL_PORT
+// Port: Render chooses the port and gives it to us in process.env.PORT.
+// On my own computer PORT is not set, so the server uses 3000
+// (the front end in vue-app/js/config.js looks for http://localhost:3000).
+const PORT = process.env.PORT || 3000
 
 // ---------------------------------------------------------------------------
 // Middleware 1: logger
