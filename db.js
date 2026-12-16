@@ -30,16 +30,9 @@ function getDb() {
   return db
 }
 
-// close the connection (used in seed and export)
-async function closeDb() {
-  if (client) {
-    await client.close()
-  }
-}
-
 // check the id is 24 hex characters
 function isValidId(id) {
   return typeof id === 'string' && /^[0-9a-fA-F]{24}$/.test(id)
 }
 
-module.exports = { connectDb, getDb, closeDb, isValidId, ObjectId }
+module.exports = { connectDb, getDb, isValidId, ObjectId }
